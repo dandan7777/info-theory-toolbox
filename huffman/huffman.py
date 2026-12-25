@@ -73,3 +73,30 @@ def build_code(freq: Mapping) -> Dict:
 
     walk(heap[0], "")
     return code_table
+
+def encode(text: str, code_table: Mapping) -> str:
+    """按码表把文本编码为比特串（'0'/'1' 字符串）。"""
+    if text == "":
+        return ""
+    out = []
+    for ch in text:
+        try:
+            out.append(code_table[ch])
+        except KeyError:
+            raise KeyError(f"符号 {ch!r} 不在码表中") from None
+    return "".join(out)
+
+
+def decode(bitstring: str, code_table: Mapping) -> str:
+    """按码表把比特串解码回原文。"""
+    reverse_table = {code: sym for sym, code in code_table.items()}
+    result = []
+    pos = 0
+    while pos < len(bitstring):
+        for length in range(1, len(bitstring) - pos + 1):
+            piece = bitstring[pos:pos + length]
+            if piece in reverse_table:
+                result.append(reverse_table[piece])
+                pos += length
+                break
+    return "".join(result)
