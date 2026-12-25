@@ -1,0 +1,23 @@
+============================= test session starts ==============================
+platform linux -- Python 3.12.11, pytest-9.2.0, pluggy-1.7.0 -- /opt/python3.12/bin/python3
+cachedir: .pytest_cache
+rootdir: /home/user/Doubao/chats/38461576703697410/info-theory-toolbox
+plugins: anyio-4.16.0, libtmux-0.70.0, platformdirs-4.16.0
+collecting ... collected 14 items
+
+tests/test_huffman.py::test_课件样例_码长集合 PASSED                     [  7%]
+tests/test_huffman.py::test_课件样例_平均码长 PASSED                     [ 14%]
+tests/test_huffman.py::test_课件样例_编码效率 PASSED                     [ 21%]
+tests/test_huffman.py::test_平均码长不低于熵 PASSED                      [ 28%]
+tests/test_huffman.py::test_编码后再解码可还原原文 PASSED                [ 35%]
+tests/test_huffman.py::test_中文文本编解码可逆 PASSED                    [ 42%]
+tests/test_huffman.py::test_码表是前缀码 PASSED                          [ 50%]
+tests/test_huffman.py::test_空输入 PASSED                                [ 57%]
+tests/test_huffman.py::test_只有一种符号 PASSED                          [ 64%]
+tests/test_huffman.py::test_未登录符号报错 PASSED                        [ 71%]
+tests/test_huffman.py::test_非法比特串报错 PASSED                        [ 78%]
+tests/test_huffman.py::test_空频率报错 PASSED                            [ 85%]
+tests/test_huffman.py::test_权重相同时结果可复现 PASSED                  [ 92%]
+tests/test_huffman.py::test_统计文件字符频率 PASSED                      [100%]
+
+============================== 14 passed in 0.26s ==============================

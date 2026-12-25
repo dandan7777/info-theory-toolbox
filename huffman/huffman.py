@@ -87,19 +87,46 @@ def encode(text: str, code_table: Mapping) -> str:
     return "".join(out)
 
 
-def decode(bitstring: str, code_table: Mapping) -> str:
-    """按码表把比特串解码回原文。"""
-    reverse_table = {code: sym for sym, code in code_table.items()}
-    result = []
-    pos = 0
-    while pos < len(bitstring):
-        for length in range(1, len(bitstring) - pos + 1):
-            piece = bitstring[pos:pos + length]
-            if piece in reverse_table:
-                result.append(reverse_table[piece])
-                pos += length
-                break
-    return "".join(result)
+def _build_trie(code_table: Mapping) -> Dict:
+    """把码表建成前缀树，供 decode 做 O(n) 解码。"""
+    trie: Dict = {}
+    for sym, code in code_table.items():
+        node = trie
+        for bit in code:
+            node = node.setdefault(bit, {})
+        if node:  # 该位置已有子结点 => 不是前缀码
+            raise ValueError(f"码表不是前缀码：{sym!r} 的码字 {code!r} 是其他码字的前缀")
+        node["#sym"] = sym
+    return trie
+
+
+def decode(bits: str, code_table: Mapping) -> str:
+    """把比特串解码回原文；非法比特串抛出 ValueError。"""
+    if not isinstance(bits, str) or set(bits) - {"0", "1"}:
+        raise ValueError("比特串只能由 '0' 和 '1' 组成")
+    if bits == "":
+        return ""
+
+    trie = _build_trie(code_table)
+    # 单符号：码字为空串，比特串长度即为该符号重复次数
+    if "" in code_table.values():
+        if len(code_table) != 1:
+            raise ValueError("空码字只允许出现在单符号情形")
+        return next(iter(code_table)) * len(bits)
+
+    out = []
+    node = trie
+    for bit in bits:
+        node = node.get(bit)
+        if node is None:
+            raise ValueError("比特串不是合法的哈夫曼编码")
+        sym = node.get("#sym")
+        if sym is not None:
+            out.append(sym)
+            node = trie
+    if node is not trie:            # 最后一段没有落在叶子上 => 截断
+        raise ValueError("比特串在码字中途结束")
+    return "".join(out)
 
 
 def count_freq_from_file(path, encoding: str = "utf-8", normalize: bool = True) -> Dict:
