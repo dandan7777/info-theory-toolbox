@@ -100,3 +100,49 @@ def decode(bitstring: str, code_table: Mapping) -> str:
                 pos += length
                 break
     return "".join(result)
+
+
+def count_freq_from_file(path, encoding: str = "utf-8", normalize: bool = True) -> Dict:
+    """读取文本文件并统计字符频率。
+
+    normalize=True 时返回概率（各字符出现次数 / 总字符数），否则返回原始计数。
+    """
+    with open(path, "r", encoding=encoding) as f:
+        content = f.read()
+    counts: Dict = {}
+    for ch in content:
+        counts[ch] = counts.get(ch, 0) + 1
+    if not counts:
+        return {}
+    if not normalize:
+        return counts
+    total = sum(counts.values())
+    return {ch: c / total for ch, c in counts.items()}
+
+
+# ---------------- 理论指标（测试与选做实验用） ----------------
+
+def entropy(freq: Iterable) -> float:
+    """信源熵 H(X)，单位 bit/符号。freq 为 {符号: 概率}。"""
+    total = sum(freq.values())
+    h = 0.0
+    for w in freq.values():
+        if w <= 0:
+            continue
+        p = w / total
+        h -= p * math.log2(p)
+    return h
+
+
+def average_code_length(freq: Mapping, code_table: Mapping) -> float:
+    """平均码长 L = Σ p_i * len(code_i)。"""
+    total = sum(freq.values())
+    return sum(w / total * len(code_table[s]) for s, w in freq.items())
+
+
+def efficiency(freq: Mapping, code_table: Mapping) -> float:
+    """编码效率 η = H(X) / L。"""
+    l = average_code_length(freq, code_table)
+    if l == 0:
+        return 1.0
+    return entropy(freq) / l
