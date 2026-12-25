@@ -1,0 +1,75 @@
+"""哈夫曼（Huffman）编码核心模块。
+
+对外接口：
+    build_code(freq)          -> 码表 {符号: "01"串}
+    encode(text, code_table)  -> 比特串
+    decode(bits, code_table)  -> 原文
+    count_freq_from_file(p)   -> 符号频率（归一化概率）
+    entropy / average_code_length / efficiency  -> 理论指标
+"""
+
+from __future__ import annotations
+
+import heapq
+import math
+from typing import Dict, Iterable, Mapping
+
+
+class Node:
+    """哈夫曼树结点。order 用于权重相同时的稳定排序。"""
+
+    __slots__ = ("symbol", "weight", "left", "right", "order")
+
+    def __init__(self, symbol=None, weight=0.0, left=None, right=None, order=0):
+        self.symbol = symbol
+        self.weight = weight
+        self.left = left
+        self.right = right
+        self.order = order
+
+    def __lt__(self, other: "Node") -> bool:
+        # 权重不同比权重；权重相同比插入次序，保证建树结果可复现
+        if self.weight != other.weight:
+            return self.weight < other.weight
+        return self.order < other.order
+
+
+def build_code(freq: Mapping) -> Dict:
+    """由符号频率（或概率）构造哈夫曼码表。
+
+    freq: {符号: 权重}，权重须为正数。
+    返回 {符号: 码字字符串}，满足前缀码性质。
+    """
+    if not freq:
+        raise ValueError("freq 不能为空")
+    if any(w <= 0 for w in freq.values()):
+        raise ValueError("频率必须为正数，否则该符号不可能出现")
+
+    heap = []
+    for i, (sym, w) in enumerate(freq.items()):
+        heapq.heappush(heap, Node(symbol=sym, weight=float(w), order=i))
+
+    # 边界：只有 1 种符号，约定码字为空串（不需要任何比特即可确定该符号）
+    if len(heap) == 1:
+        return {heap[0].symbol: ""}
+
+    order = len(freq)
+    while len(heap) > 1:
+        a = heapq.heappop(heap)
+        b = heapq.heappop(heap)
+        heapq.heappush(
+            heap, Node(weight=a.weight + b.weight, left=a, right=b, order=order)
+        )
+        order += 1
+
+    code_table: Dict = {}
+
+    def walk(node: Node, prefix: str) -> None:
+        if node.symbol is not None:      # 叶子
+            code_table[node.symbol] = prefix
+            return
+        walk(node.left, prefix + "0")
+        walk(node.right, prefix + "1")
+
+    walk(heap[0], "")
+    return code_table
